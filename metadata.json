@@ -1,0 +1,5 @@
+{
+  "name": "GhostLink Prototype",
+  "description": "A visual simulation and architectural dashboard for the GhostLink P2P messenger, demonstrating Kademlia DHT, Blind Relays, and the Go/libp2p stack.",
+  "requestFramePermissions": []
+}
