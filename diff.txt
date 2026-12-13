@@ -1,0 +1,282 @@
+�ࠢ����� 䠩��� App.tsx.bak � APP.TSX
+***** App.tsx.bak
+} from 'lucide-react';
+
+***** APP.TSX
+} from 'lucide-react';
+import GhostPeer from './ghostPeer';
+
+*****
+
+***** App.tsx.bak
+    color?: string;
+}
+***** APP.TSX
+    color?: string;
+    peerId?: string;
+}
+*****
+
+***** App.tsx.bak
+    const [tunnelMethod, setTunnelMethod] = useState<'pinggy' | 'serveo'>('pinggy');
+    
+***** APP.TSX
+    const [tunnelMethod, setTunnelMethod] = useState<'pinggy' | 'serveo'>('pinggy');
+
+    // --- GHOSTLINK NETWORK STATE ---
+    const [myId, setMyId] = useState<string | null>(null);
+    const [peerStatus, setPeerStatus] = useState<'offline' | 'connecting' | 'online' | 'error'>('offline');
+    const peerChatIds = useRef<Record<string, number>>({});
+    
+*****
+
+***** App.tsx.bak
+
+    const formatDuration = (sec: number) => {
+        const m = Math.floor(sec / 60).toString().padStart(2, '0');
+        const s = (sec % 60).toString().padStart(2, '0');
+        return `${m}:${s}`;
+    };
+***** APP.TSX
+
+    // --- GHOSTLINK NETWORK EFFECTS ---
+    useEffect(() => {
+        GhostPeer.onStatus((s: any) => {
+            console.log('[GhostLink] status:', s);
+            setPeerStatus(s);
+        });
+
+        GhostPeer.onMessage((m: any) => {
+            console.log('[GhostLink] incoming from', m.from, m.text);
+            const peerId = m.from as string;
+            const chatId = getOrCreatePeerChat(peerId);
+            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            addMessage(chatId, { id: Date.now(), text: m.text, type: 'text', sender: 'them', time: now, status: 'delivered' });
+        });
+
+        GhostPeer.onPeerOpen((id: string) => {
+            console.log('[GhostLink] peer open:', id);
+            getOrCreatePeerChat(id);
+        });
+
+        GhostPeer.onPeerClose((id: string) => {
+            console.log('[GhostLink] peer close:', id);
+        });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    const getOrCreatePeerChat = (peerId: string): number => {
+        if (peerChatIds.current[peerId]) return peerChatIds.current[peerId];
+        const newId = Date.now();
+        peerChatIds.current[peerId] = newId;
+        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        setChats(prev => [{
+            id: newId,
+            name: 'Ghost ' + peerId.slice(-4),
+            lastMsg: 'Соединение установлено',
+            time: now,
+            unread: 0,
+            avatar: 'G',
+            isGroup: false,
+            peerId
+        }, ...prev]);
+        return newId;
+    };
+*****
+
+***** App.tsx.bak
+
+    const handleLogin = () => {
+        // Simulate Key Generation
+        setTimeout(() => {
+            setIdentity("0x7f...3a9");
+            setScreen('HOME');
+        }, 1500);
+    };
+***** APP.TSX
+
+    const formatDuration = (sec: number) => {
+        const m = Math.floor(sec / 60).toString().padStart(2, '0');
+        const s = (sec % 60).toString().padStart(2, '0');
+        return `${m}:${s}`;
+    };
+*****
+
+***** App.tsx.bak
+
+    const handleOpenChat = (chatId: number) => {
+        setActiveChatId(chatId);
+        // Mark as read
+        setChats(prev => prev.map(c => c.id === chatId ? {...c, unread: 0} : c));
+        setScreen('CHAT_DETAIL');
+        setShowEmojiPicker(false);
+    };
+***** APP.TSX
+
+    const handleLogin = () => {
+        // Generate Ghost ID and connect to the network
+        setTimeout(() => {
+            const id = 'glk-' + Math.random().toString(36).slice(2, 8);
+            setMyId(id);
+            setIdentity(id);
+            try {
+                GhostPeer.start(id);
+                console.log('[GhostLink] starting as', id);
+            } catch (e) {
+                console.error('[GhostLink] start failed', e);
+            }
+            setScreen('HOME');
+        }, 1500);
+    };
+*****
+
+***** App.tsx.bak
+
+    const handleSendText = () => {
+        if(!inputText.trim() || !activeChatId) return;
+        const newMsg: Message = {
+            id: Date.now(),
+            text: inputText,
+            type: 'text',
+            sender: 'me',
+            time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+            status: 'sent'
+        };
+        addMessage(activeChatId, newMsg);
+        setInputText('');
+        setShowEmojiPicker(false);
+***** APP.TSX
+
+    const handleConnectPeer = () => {
+        const raw = window.prompt('Введите glk- ID собеседника (например glk-a1b2c3):');
+        if (!raw) return;
+        const peerId = raw.trim();
+        if (!peerId) return;
+        const chatId = getOrCreatePeerChat(peerId);
+        setChats(prev => prev.map(c => c.id === chatId ? { ...c, unread: 0 } : c));
+        setActiveChatId(chatId);
+        setScreen('CHAT_DETAIL');
+        setShowEmojiPicker(false);
+*****
+
+***** App.tsx.bak
+
+    const handleSendAudio = () => {
+        if (!activeChatId) return;
+        const newMsg: Message = {
+***** APP.TSX
+
+    const handleOpenChat = (chatId: number) => {
+        setActiveChatId(chatId);
+        // Mark as read
+        setChats(prev => prev.map(c => c.id === chatId ? {...c, unread: 0} : c));
+        setScreen('CHAT_DETAIL');
+        setShowEmojiPicker(false);
+    };
+
+    const handleSendText = () => {
+        if(!inputText.trim() || !activeChatId) return;
+        const newMsg: Message = {
+*****
+
+***** App.tsx.bak
+            id: Date.now(),
+            type: 'audio',
+            duration: formatDuration(recordingTime),
+            sender: 'me',
+***** APP.TSX
+            id: Date.now(),
+            text: inputText,
+            type: 'text',
+            sender: 'me',
+*****
+
+***** App.tsx.bak
+            time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+            status: 'sent',
+            isPlaying: false
+        };
+***** APP.TSX
+            time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+            status: 'sent'
+        };
+*****
+
+***** App.tsx.bak
+        addMessage(activeChatId, newMsg);
+        setIsRecording(false);
+    };
+***** APP.TSX
+        addMessage(activeChatId, newMsg);
+        const peerChat = chats.find(c => c.id === activeChatId);
+        if (peerChat?.peerId) {
+            const ok = GhostPeer.send(peerChat.peerId, inputText);
+            console.log('[GhostLink] send ->', peerChat.peerId, ok ? 'OK' : 'FAILED');
+        }
+        setInputText('');
+        setShowEmojiPicker(false);
+    };
+*****
+
+***** App.tsx.bak
+
+    const toggleDictation = () => {
+***** APP.TSX
+
+    const handleSendAudio = () => {
+        if (!activeChatId) return;
+        const newMsg: Message = {
+            id: Date.now(),
+            type: 'audio',
+            duration: formatDuration(recordingTime),
+            sender: 'me',
+            time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+            status: 'sent',
+            isPlaying: false
+        };
+        addMessage(activeChatId, newMsg);
+        setIsRecording(false);
+    };
+
+    const toggleDictation = () => {
+*****
+
+***** App.tsx.bak
+            setStatuses([]);
+        }, 3000);
+***** APP.TSX
+            setStatuses([]);
+            setPeerStatus('offline');
+            setMyId(null);
+        }, 3000);
+*****
+
+***** App.tsx.bak
+                                    <span className={`font-bold text-xl ${t.headerText}`}>GhostLink</span>
+                                    <div className={`flex gap-5 ${theme === 'light' ? 'text-white' : t.icon}`}>
+***** APP.TSX
+                                    <span className={`font-bold text-xl ${t.headerText}`}>GhostLink</span>
+                                    {peerStatus === 'online' && myId ? (
+                                        <span className={`text-xs font-mono ml-2 ${theme === 'light' ? 'text-emerald-700' : 'te
+xt-emerald-400'}`}>{myId}</span>
+                                    ) : peerStatus === 'connecting' ? (
+                                        <span className={`text-xs ml-2 ${t.subText}`}>подключение…</span>
+                                    ) : peerStatus === 'error' ? (
+                                        <span className="text-xs text-red-400 ml-2">нет сети</span>
+                                    ) : null}
+                                    <div className={`flex gap-5 ${theme === 'light' ? 'text-white' : t.icon}`}>
+*****
+
+***** App.tsx.bak
+                                        ) : (
+                                            <Search size={20} />
+                                        )}
+***** APP.TSX
+                                        ) : (
+                                            <button onClick={handleConnectPeer} title="Подключиться по glk- ID" c
+lassName="hover:text-emerald-400 transition-colors">
+                                                <Search size={20} />
+                                            </button>
+                                        )}
+*****
+
